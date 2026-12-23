@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inside the 16 checks · Franco Nidea</title>
-<meta name="description" content="The console I built to replace KNIME runs 16 checks before it lets me export a journal entry. Most of them are checks I was still doing by hand every week, even with KNIME running. It&#x27;s still in testing.">
+<title>Inside the 22 checks · Franco Nidea</title>
+<meta name="description" content="The console I built to replace KNIME runs 22 checks on every weekly run, and 15 of them can stop the journal entry from being exported. It started with 16, and most of those were checks I was still doing by hand every week. In December I handed it over to the Senior Accountant, who runs it every Thursday.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Inside the 16 checks · Franco Nidea">
-<meta property="og:description" content="The console I built to replace KNIME runs 16 checks before it lets me export a journal entry. Most of them are checks I was still doing by hand every week, even with KNIME running. It&#x27;s still in testing.">
+<meta property="og:title" content="Inside the 22 checks · Franco Nidea">
+<meta property="og:description" content="The console I built to replace KNIME runs 22 checks on every weekly run, and 15 of them can stop the journal entry from being exported. It started with 16, and most of those were checks I was still doing by hand every week. In December I handed it over to the Senior Accountant, who runs it every Thursday.">
 <meta property="og:url" content="https://franconidea.com/case-studies/payout-checks.html">
 <meta property="og:image" content="https://franconidea.com/visuals/png/og.png">
 <meta property="og:image:width" content="1200">
@@ -66,53 +66,57 @@
 </div></header>
 <main id="main" tabindex="-1"><div class="wrap">
 <p class="kicker"><a href="stripe-payout-recon.html">Deep dive · Stripe reconciliation</a></p>
-<h1>Inside the 16 checks</h1>
+<h1>Inside the 22 checks</h1>
 <p class="meta">The work described here is at TixTrack, where I'm a Senior Financial Analyst.</p>
 
-<p class="lede">The console I built to replace KNIME runs 16 checks before it lets me export a journal entry. Most of them are checks I was still doing by hand every week, even with KNIME running. It's still in testing.</p>
+<p class="lede">The console I built to replace KNIME runs 22 checks on every weekly run, and 15 of them can stop the journal entry from being exported. It started with 16, and most of those were checks I was still doing by hand every week. In December I handed it over to the Senior Accountant, who runs it every Thursday.</p>
 
 <h2>Why checks</h2>
 <p>KNIME got our weekly Stripe reconciliation from 4 hours a week, and 6 at month end, down to under 30 minutes. But I still checked the output by hand every week, because nothing in the run did those checks for me.</p>
 
 <p>The hand-typed dates showed why that mattered. One booked week had an extra day in each week range, a day that had already been booked.</p>
 
-<p>So when I specified the console, most of the checks I'd been doing in my head went into it, and now they run every time. There are 16, and it won't let me export until they've all run.</p>
+<p>So when I specified the console, the checks I'd been doing by hand went into it, and now they run every time. I had 15 of the 22 stop the export when they fail, and the other 7 raise a flag to look at.</p>
 
-<h2>The 16 checks</h2>
-<p>I think of them as four questions. Each check answers one of them.</p>
+<h2>The 22 checks</h2>
+<p>I think of them as four questions. Each line is what should be true, and the ones that only raise a flag say so. Six of them are new since September.</p>
 
 <h3>Is everything here?</h3>
-<p>Six checks make sure nothing is missing before anything gets added up.</p>
-
 <ul>
-<li>Source view is complete. Every category in Stripe's ledger is declared, and no transaction with a fee is missing from the detail.</li>
-<li>Source population accounted for. Every category the query returns is declared, and its cost matches what the query pulled.</li>
-<li>No uncategorized fees. Every cost row lands in a bucket. KNIME had a side branch for this.</li>
-<li>No unattributable network cost. Cost that can't be tied to a client gets flagged instead of guessed.</li>
-<li>Every account has a NetSuite name, so no client's cost posts without a name.</li>
-<li>Retention invoices supplied. Revenue and the net amount to pull both need that week's retention invoices from NetSuite.</li>
+<li>Source report is complete. It's compared with Stripe's own ledger, so a missing transaction shows up.</li>
+<li>Every kind of row is accounted for. Each one is booked as cost or declared not to be.</li>
+<li>Every fee has a rule. A fee nobody has seen before stops the week. KNIME had a side branch for this.</li>
+<li>Every account with cost is on the client list and matches NetSuite.</li>
+<li>The late fee batch has arrived. We had a few weeks where we pulled on Thursday and a batch still posted on Friday, so the run waits for it now.</li>
+<li>Retention invoices are loaded. Revenue and the net amount to pull both need that week's invoices from NetSuite.</li>
+<li>Flag: every network cost has a client. When one doesn't, the console says so instead of guessing.</li>
+<li>Flag: invoices left out of revenue are listed.</li>
 </ul>
 
 <h3>Does it add up?</h3>
 <ul>
 <li>Journal entries balance. Debits equal credits in every entry.</li>
-<li>Cost reconciles to source. The journal lines add up to the Snowflake cost total.</li>
-<li>Entity allocation ties. Splitting platform cost across entities doesn't create or lose anything.</li>
-<li>Retention matches the rec sheet, client by client.</li>
+<li>Journal lines add up to the cost the run pulled from Snowflake.</li>
+<li>Splitting shared cost between entities doesn't create or lose anything.</li>
+<li>Retention matches the rec, client by client.</li>
 </ul>
 
 <h3>Could it post wrong, or twice?</h3>
 <ul>
-<li>Nothing already accrued. Every row is checked against earlier runs by Stripe's own row ID.</li>
-<li>No cost on a provisional account. An account marked pending is a placeholder waiting on a decision, and it shouldn't carry real cost.</li>
-<li>Entity validated against journal entries that were already posted.</li>
-<li>No open findings. If anyone recorded that something looked off that week, the check won't pass until it's cleared.</li>
+<li>No cost on a placeholder account.</li>
+<li>No cost is still tagged to the product line the company sold. It's fully divested now, so nothing should be.</li>
+<li>The entity is one the console is allowed to export.</li>
+<li>The UK and Canada can't be exported. They run through the console for checking only.</li>
+<li>No open findings. If anyone recorded that something looked off that week, it has to be cleared first.</li>
+<li>Flag: no row was accrued before. Every row is checked against earlier runs.</li>
+<li>Flag: no client is booked under a provisional name. A new client can have test transactions before they're set up in NetSuite. It's only cents and the week still has to go out, so this one doesn't stop it.</li>
+<li>Flag: one client's reimbursement got pulled once, at about its usual size.</li>
 </ul>
 
 <h3>Does it look normal?</h3>
 <ul>
-<li>Cost to revenue ratio is plausible. Cost and revenue are picked by different rules, so a big move means they disagree about which week something belongs to.</li>
-<li>Cost composition is stable. A new fee type, one that disappears or one that shifts a lot gets flagged.</li>
+<li>Flag: cost is a normal share of revenue. Cost and revenue are picked by different rules, so a big move means they disagree about which week something belongs to.</li>
+<li>Flag: the mix of fees is stable. A new fee type, one that disappears or one that shifts a lot gets raised.</li>
 </ul>
 
 <figure class="breakout inline">
@@ -121,92 +125,109 @@
 
 <p class="kicker">Deep dive · Stripe reconciliation</p>
 
-<p class="dek">Every check the console runs before it lets me export, grouped by the question it answers, with the results from one real week.</p>
-
-<span class="real">From a real run · client data removed</span>
+<p class="dek">Every check the console runs on a week, grouped by the question it answers and marked by what happens when it fails.</p>
 
 <div class="console">
 
 <div class="chead">
 <div class="t">Weekly payout console</div>
-<div class="meta">WEEK ENDING SEP 20, 2026<br>14 PASS · 1 WARN · 1 OVERRIDE</div>
+<div class="meta">DECEMBER 2026 RELEASE<br>15 STOP THE EXPORT · 7 RAISE A FLAG</div>
 </div>
 
 <p class="sec">Is everything here?</p>
 <ul class="gates two">
-<li><span class="stamp pass">Pass</span>
-<span class="name">Source view is complete<small>Every category in Stripe's ledger is declared, and no fee-bearing transaction is missing</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Source population accounted for<small>Every category the query returns is declared, and its cost matches</small></span></li>
-<li><span class="stamp over">Override</span>
-<span class="name">No uncategorized fees<small>Every cost row lands in a bucket. Overridden this week: a $0.03 fee with no account</small></span></li>
-<li><span class="stamp warn">Warn</span>
-<span class="name">No unattributable network cost<small>Cost Stripe sends with no client posts to the platform line</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Every account has a NetSuite name<small>No client's cost posts without a name</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Retention invoices supplied<small>The week's retention invoices are in</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Source report is complete<small>Compared with Stripe's own ledger</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Every kind of row is accounted for<small>Booked as cost, or declared not to be</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Every fee has a rule<small>A new fee type stops the week</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Every account is on the client list<small>And matches NetSuite</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">The late fee batch has arrived<small>Stripe sends some fees in a second batch</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Retention invoices are loaded<small>The week's invoices from NetSuite</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">Network cost with no client<small>Stated, not guessed</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">Invoices left out of revenue<small>Listed every week</small></span></li>
 </ul>
 
 <p class="sec">Does it add up?</p>
 <ul class="gates two">
-<li><span class="stamp pass">Pass</span>
+<li><span class="stamp stop">Stops</span>
 <span class="name">Journal entries balance<small>Debits equal credits in every entry</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Cost reconciles to source<small>Journal lines add back to the Snowflake cost total</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Entity allocation ties<small>Platform cost splits across entities with nothing created or lost</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Retention matches the rec sheet<small>Client by client</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Lines add up to the cost pulled<small>Journal lines against the Snowflake total</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Splitting shared cost ties<small>Nothing created or lost between entities</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">Retention matches the rec<small>Client by client</small></span></li>
 </ul>
 
 <p class="sec">Could it post wrong, or twice?</p>
 <ul class="gates two">
-<li><span class="stamp pass">Pass</span>
-<span class="name">Nothing already accrued<small>Every row checked against earlier runs by Stripe's own row ID</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">No cost on a provisional account<small>A placeholder account is not a mapping</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Entity validated<small>Checked against journal entries already posted</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">No open findings<small>Nothing recorded as looking off this week</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">No cost on a placeholder account<small>A placeholder is waiting on a decision</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">No cost tagged to the product we sold<small>It isn't ours to book anymore</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">The entity can be exported<small>Only the ones the console supports</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">The platform can be exported<small>The UK and Canada are for checking only</small></span></li>
+<li><span class="stamp stop">Stops</span>
+<span class="name">No open findings<small>Anything that looked off is cleared first</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">Rows already accrued<small>Checked against earlier runs</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">A client under a provisional name<small>Waiting on its NetSuite customer</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">One client's reimbursement<small>Pulled once, at about its usual size</small></span></li>
 </ul>
 
 <p class="sec">Does it look normal?</p>
 <ul class="gates two">
-<li><span class="stamp pass">Pass</span>
-<span class="name">Cost/revenue ratio is plausible<small>A big move means cost and revenue disagree about the week</small></span></li>
-<li><span class="stamp pass">Pass</span>
-<span class="name">Cost composition is stable<small>New, vanished or shifted cost types get flagged</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">Cost as a share of revenue<small>A big move means the two disagree about the week</small></span></li>
+<li><span class="stamp warn">Flags</span>
+<span class="name">The mix of fee types<small>New, gone or sharply changed</small></span></li>
 </ul>
 
 </div>
 
-<p class="foot">All 16 checks, named as the console names them, with their results from the run for the week ending September 20, 2026. No client data is shown.</p>
+<p class="foot">All 22 checks in the December 2026 release, in plain words. No client data is shown.</p>
 
 </div></div>
-<button class="more-btn" type="button" aria-expanded="false" data-more="Show all 16 checks">Show all 16 checks</button>
-<figcaption>All 16 checks, grouped by the question each one answers, with the results from the run for the week ending September 20. No client data is shown.</figcaption>
+<button class="more-btn" type="button" aria-expanded="false" data-more="Show all 22 checks">Show all 22 checks</button>
+<figcaption>All 22 checks, grouped by the question each one answers and marked by what happens when one fails.</figcaption>
 </figure>
 
 <h2>One real week</h2>
-<p>The week ending September 20 is the one I have a full run for. 14 checks passed, 1 warned and 1 was overridden.</p>
+<p>The week ending September 20 is the one I have a full run for, back when there were 16 checks. 14 passed, 1 warned and 1 was overridden.</p>
 
-<p>The warning was network cost that couldn't be tied to a client. Stripe doesn't send all of its fee data into Snowflake, so some fees can't reach a client at the line level. The console posts those to the platform line with no client name and warns me about it, instead of guessing.</p>
+<p>The warning was network cost that couldn't be tied to a client. Stripe doesn't send all of its fee data into Snowflake, so some fees can't reach a client at the line level. The console posts those to the platform line with no client name instead of guessing.</p>
 
-<p>The override was an uncategorized fee of $0.03. When a check gets overridden, the reason is written into the run log right next to the numbers it excused.</p>
+<p>The override was an uncategorized fee of $0.03. The reason I typed said to map the fee to an account, but writing that down didn't map it, and the fee stayed unbooked.</p>
 
-<p>The reason on this one said to map the fee to an account. Writing that down doesn't map it, though. The fee stayed unmapped and unbooked, and that check will keep failing every week until the mapping gets added.</p>
+<p>Now whoever is running the week can add the missing rule right from the blocked run. Overriding a check still takes a typed reason, and it gets saved with their name.</p>
 
 <h2>Replaying a week</h2>
 <p>Every run saves the exact data it used with a fingerprint, 581 rows for the week ending September 20. Snowflake keeps changing, so without that snapshot I couldn't go back to a week and get the same answer.</p>
 
-<p>The same run checked 228,255 new rows against earlier runs by Stripe's row ID, and none of them had been accrued before.</p>
+<p>We re-pulled one booked week four days later and it had already moved, because Stripe revises rows after the fact.</p>
+
+<p>So the console can pull an exported week again as of the moment it was first read, and show what's moved since. Two October weeks got re-checked that way, and the difference was exactly the late fees that had already been found by hand.</p>
 
 <p>To test the snapshot, Claude rebuilt the journal entries from it separately, client by client for each payout window, and compared them with the import file. 14 of 16 groups matched to the cent. The other two were the $0.03 fee with no account mapped and $0.01 of rounding.</p>
 
-<h2>The extra day</h2>
-<p>Run in parallel with the manual process, the console exposed an error in one week's booked entry. Hand-typed date windows had given each week range an extra day that was already booked. I flagged it and it got fixed.</p>
+<h2>What it has caught, and what changed</h2>
+<ul>
+<li>A support credit in a category nobody had set up. The run stopped until we decided how to book it.</li>
+<li>Stripe's Link rebates shared an account with the Link fee, so they disappeared into it. They have their own rule now and book as income.</li>
+<li>Stripe's second fee batch used to land after the run, and one client came out short over five weeks. There's a check that waits for that batch now, so a Thursday morning run can get held up.</li>
+<li>An extra day in one week's booked entry, from date windows typed in by hand. I flagged it and it got fixed.</li>
+</ul>
 
 <figure class="breakout inline">
 <div class="vis"><div class="frame">
@@ -232,31 +253,33 @@
 <figcaption>An illustration of the pattern, not the real dates: each week range picked up a day that was already in the week before.</figcaption>
 </figure>
 
-<h2>Designed, not built yet</h2>
-<p>Two parts of the design aren't in the console yet. Both are in progress.</p>
+<h2>Where it stands</h2>
+<p>In November I demoed the console to the whole finance team, our VP of Finance included. It flagged missing Link fees right there in the demo, the kind that used to slip through.</p>
 
-<ul>
-<li>Materiality thresholds that start unset. Until someone sets them, the tie-out comes back unassessed instead of passing, and unassessed blocks posting the same way a failure does. The idea is that a placeholder picked to make a demo look tidy turns into policy by accident.</li>
-<li>An approval step. Nothing posts until a person approves that run, and the approval records the state of every check at that moment.</li>
-</ul>
+<p>It ran alongside KNIME until the two matched to the penny, and after that the only thing left was the handover.</p>
+
+<p>Until December the console only ran on my own Snowflake credentials. So I added a login screen where the Senior Accountant enters theirs, and nothing gets saved. That's what lets someone other than me run it.</p>
+
+<p>On their first run they pulled the data and used it for that week's payout. Once a duplicate revenue entry was deleted everything tied, except one reimbursement that a missing date filter pulled into the week.</p>
 
 <h2>Limits and what's next</h2>
 <ul>
-<li>It's still in testing and not posting. The week ending September 20 matches what was booked.</li>
-<li>It writes import files. Posting straight into NetSuite is labeled a later phase and isn't built.</li>
-<li>An override excuses a check. It doesn't fix what the check found.</li>
-<li>Some Stripe fees can't reach a client, because Stripe doesn't send all of its fee data into Snowflake.</li>
-<li>Next are the thresholds and the approval step.</li>
+<li>We're moving to a new ERP in January that takes one customer per journal entry, so the weekly export needs a new version before the first January run. It's specified but not built yet.</li>
+<li>It writes import files and a person imports them. Nothing posts to NetSuite by itself, and that was my call. I'd rather build posting in the new ERP than in the one we're leaving.</li>
+<li>Two parts of my original design are still planned: materiality thresholds that block posting until someone sets them, and an approval step that records the state of every check.</li>
+<li>Later I'd like to host it behind the company's single sign-on, with KNIME kept as the backstop.</li>
 </ul>
 
 <details class="sources">
 <summary>How these numbers are sourced</summary>
 
-<p>Parsed from the console itself: the 16 checks and what each one tests, from the console page with names and amounts replaced. From its run for the week ending September 20: 14 passed, 1 warned and 1 overridden, the override reason in the run log, the 581-row snapshot and its fingerprint, the 228,255 new rows and none already accrued, the six files and the posting phase that isn't built. The rebuild of 14 of 16 groups to the cent was recomputed by Claude from that run's snapshot.</p>
+<p>From the console's December 2026 code handoff and finance presentation: the 22 checks, which ones stop the export and what each one tests, the client list, the fee rules, the booked week that moved, the re-check of the two October weeks, the support credit, the Link rebates, the late fee batch, the Thursday run, the UK and Canada limit, and the ERP export that's still ahead.</p>
+
+<p>Parsed from the console itself, from its run for the week ending September 20: the 16 checks it had then, 14 passed, 1 warned and 1 overridden, the override reason in the run log, and the 581-row snapshot and its fingerprint. The rebuild of 14 of 16 groups to the cent was recomputed by Claude from that run's snapshot.</p>
 
 <p>From the design spec: the thresholds that start unset and block posting, and the approval step.</p>
 
-<p>My own account: the 4 hours a week, 6 at month end, and under 30 minutes, that most of the checks were ones I still did by hand, that the console is in testing and matches what was booked, the fees that can't reach a client, the extra day and that the thresholds and approval step are only designed so far. Claude wrote the code.</p>
+<p>My own account: the 4 hours a week, 6 at month end, and under 30 minutes, that most of the first 16 checks were ones I still did by hand, that the console matched KNIME to the penny, the November demo, that missing Link fees used to slip through, the December handover and its login screen, the hosting plan, blocking the export and leaving posting for the new ERP, the fees that can't reach a client, and the extra day, and why the newer checks were added. Claude wrote the code. What the console flagged in the demo, and the match from the first handover run, come from those meetings' notes.</p>
 
 </details>
 

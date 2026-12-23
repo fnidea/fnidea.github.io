@@ -130,6 +130,7 @@ h1 { font-size: 28px; line-height: 1.2; font-weight: 600; margin: 0 0 8px; lette
          text-transform: uppercase; border-left: 3px solid; padding: 1px 0 1px 8px; white-space: nowrap; }
 .stamp.pass { color: var(--ok); }
 .stamp.warn { color: var(--warn); }
+.stamp.stop { color: var(--bad); }
 .stamp.unassessed { color: var(--bad); border-left-style: dashed; }
 .codes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
          border: 1px solid var(--rule); margin: 6px 0 18px; }

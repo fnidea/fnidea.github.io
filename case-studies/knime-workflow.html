@@ -191,7 +191,7 @@ GROUP BY ...</code></pre>
 <li>A re-run overwrote what was booked, so there was no way to see what we booked, what Stripe says now and what moved in between.</li>
 <li>The same logic lived in ten copies.</li>
 <li>All 12 of its database nodes are deprecated.</li>
-<li>A reconciliation query's activity window was too narrow, and it had been missing backdated Stripe entries since January, about $110K of them.</li>
+<li>A reconciliation query's activity window was too narrow, so it couldn't see about $110K of entries Stripe had backdated to weeks we'd already closed.</li>
 </ul>
 
 <h2>Why I rebuilt it</h2>

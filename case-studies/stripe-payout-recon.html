@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weekly Stripe reconciliation case study · Franco Nidea</title>
-<meta name="description" content="Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 16 checks before it exports anything for NetSuite. It&#x27;s still in testing. Along the way I found about $110K of backdated Stripe entries my KNIME query had been missing since January, and the find drove a reclassification at close.">
+<meta name="description" content="Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 22 checks before it exports anything for NetSuite. In December I handed it over to the Senior Accountant, who runs it every Thursday. Along the way I found about $110K of Stripe entries backdated to weeks we&#x27;d already closed, and the find drove a reclassification at close.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Weekly Stripe reconciliation case study · Franco Nidea">
-<meta property="og:description" content="Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 16 checks before it exports anything for NetSuite. It&#x27;s still in testing. Along the way I found about $110K of backdated Stripe entries my KNIME query had been missing since January, and the find drove a reclassification at close.">
+<meta property="og:description" content="Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 22 checks before it exports anything for NetSuite. In December I handed it over to the Senior Accountant, who runs it every Thursday. Along the way I found about $110K of Stripe entries backdated to weeks we&#x27;d already closed, and the find drove a reclassification at close.">
 <meta property="og:url" content="https://franconidea.com/case-studies/stripe-payout-recon.html">
 <meta property="og:image" content="https://franconidea.com/visuals/png/og.png">
 <meta property="og:image:width" content="1200">
@@ -69,13 +69,13 @@
 <h1>Three versions of one weekly reconciliation</h1>
 <p class="meta">The work described here is at TixTrack, where I'm a Senior Financial Analyst.</p>
 
-<p class="lede">Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 16 checks before it exports anything for NetSuite. It's still in testing. Along the way I found about $110K of backdated Stripe entries my KNIME query had been missing since January, and the find drove a reclassification at close.</p>
+<p class="lede">Our weekly Stripe reconciliation took me 4 hours by hand every week, and 6 at month end. I got it under 30 minutes in KNIME, then rebuilt it as a Python console that runs 22 checks before it exports anything for NetSuite. In December I handed it over to the Senior Accountant, who runs it every Thursday. Along the way I found about $110K of Stripe entries backdated to weeks we'd already closed, and the find drove a reclassification at close.</p>
 
 <dl class="snapshot">
 <div><dt>Role</dt><dd>Built the KNIME version alone and specified the console. I decide what it has to produce and check the output. Claude wrote the console's code.</dd></div>
-<div><dt>When</dt><dd>KNIME first, then the console in September 2026, still in testing</dd></div>
+<div><dt>When</dt><dd>KNIME first, then the console from September 2026, handed over in December</dd></div>
 <div><dt>Tools</dt><dd>Snowflake, SQL, KNIME, Python, NetSuite, Claude</dd></div>
-<div class="results"><dt>Results</dt><dd><ul><li>About $110K of missed backdated entries found</li><li>4 hours a week, 6 at month end, down to under 30 minutes</li><li>16 checks before anything is exported</li><li>Caught a day that had been booked twice</li></ul></dd></div>
+<div class="results"><dt>Results</dt><dd><ul><li>About $110K of backdated entries found</li><li>4 hours a week, 6 at month end, down to under 30 minutes</li><li>22 checks on every run, and 15 of them can stop the export</li><li>Caught a day that had been booked twice</li></ul></dd></div>
 </dl>
 
 <h2>The problem</h2>
@@ -155,18 +155,19 @@
 
 <h2>The console</h2>
 <figure class="breakout shot">
-<a href="../visuals/png/console-summary.png" data-zoom><img src="../visuals/png/console-summary-stage.png" srcset="../visuals/png/console-summary-stage-1000.webp 1000w, ../visuals/png/console-summary-stage.png 1360w" sizes="(min-width: 820px) 680px, calc(100vw - 40px)" width="680" height="400" alt="Sample data: the console itself, with the run form and the week&#x27;s summary." loading="lazy"></a>
-<figcaption aria-hidden="true">Sample data: the console itself, with the run form and the week's summary. Tap to zoom.</figcaption>
+<a href="../visuals/png/console-summary.png" data-zoom><img src="../visuals/png/console-summary-stage.png" srcset="../visuals/png/console-summary-stage-1000.webp 1000w, ../visuals/png/console-summary-stage.png 1360w" sizes="(min-width: 820px) 680px, calc(100vw - 40px)" width="680" height="400" alt="Sample data: the console as it looked in September, with the run form and the week&#x27;s summary." loading="lazy"></a>
+<figcaption aria-hidden="true">Sample data: the console as it looked in September, with the run form and the week's summary. Tap to zoom.</figcaption>
 </figure>
 
 <p>So I rebuilt it again, as a Python console. It pulls the week's Stripe costs from Snowflake, runs them through an engine and writes the NetSuite import files: two journal entries, one per payout window, plus a payments import.</p>
 
 <ul>
-<li>It checks 16 things before it lets me export, like every fee being categorized, the journal entries balancing, cost reconciling back to the source, and nothing being accrued twice.</li>
-<li>When I override a check, the reason gets written into the run log right next to the numbers it excused.</li>
+<li>It checks 22 things on every run, like every fee being categorized, the journal entries balancing and cost reconciling back to the source. 15 of them stop the export when they fail, and the other 7 raise a flag.</li>
+<li>Overriding a check that stops the export takes a typed reason, and it's recorded with the name of whoever did it.</li>
 <li>Every run saves the exact data it used with a fingerprint, so I can replay any week later even though Snowflake keeps changing.</li>
 <li>It checks every row against earlier runs by Stripe's own row ID. For the week ending September 20 that was 228,255 new rows and none that had been accrued before.</li>
 <li>Each run writes six files: the journal entry import, the payments import, a summary workbook, a workpaper, the run log and the snapshot.</li>
+<li>Some month-end work moved in too. One tool moves costs with no client attached onto the right clients, and another compares what we posted with what Stripe shows now and writes one correcting entry.</li>
 </ul>
 
 <figure class="breakout inline">
@@ -175,7 +176,7 @@
 
 <p class="kicker">Case study · Stripe reconciliation</p>
 
-<p class="dek">Every week goes through these checks before I can export it. If I override one, the reason gets written into the run log next to the numbers it let through.</p>
+<p class="dek">One real week through the 16 checks the console had in September. It runs 22 now.</p>
 
 <span class="real">From a real run · client data removed</span>
 
@@ -235,11 +236,11 @@
 
 </div>
 
-<p class="foot">All 16 of the console's checks, with their results from the run for the week ending September 20, 2026. No client data or amounts are shown.</p>
+<p class="foot">The 16 checks the console had at the time, with their results from the run for the week ending September 20, 2026. No client data is shown, and the only amount is the $0.03 fee.</p>
 
 </div></div>
 <button class="more-btn" type="button" aria-expanded="false" data-more="Show all 16 checks">Show all 16 checks</button>
-<figcaption>The console's checks, with their results from a real run and the amounts removed.</figcaption>
+<figcaption>The 16 checks the console had in September, with their results from a real run and the amounts removed. It runs 22 now.</figcaption>
 </figure>
 <figure class="breakout shot">
 <a href="../visuals/png/console-journal-workbook.png" data-zoom><img src="../visuals/png/console-journal-workbook-stage.png" srcset="../visuals/png/console-journal-workbook-stage-1000.webp 1000w, ../visuals/png/console-journal-workbook-stage.png 1360w" sizes="(min-width: 820px) 680px, calc(100vw - 40px)" width="680" height="400" alt="Sample data: the NetSuite journal entry import from the summary workbook every run writes." loading="lazy"></a>
@@ -248,16 +249,19 @@
 
 <a class="card deep" href="payout-checks.html" aria-labelledby="t-payout-checks">
 <p class="n">Deep dive</p>
-<h3 class="t" id="t-payout-checks">Inside the 16 checks</h3>
-<p class="d">Every check the console runs before it lets me export, what each one is for, one real week's results and the week it caught an extra day.</p>
+<h3 class="t" id="t-payout-checks">Inside the 22 checks</h3>
+<p class="d">Every check the console runs, which ones stop the export, one real week's results and what it has caught.</p>
 <p class="n">Read the deep dive →</p>
 </a>
 
 <h2>How I know it works</h2>
 <ul>
 <li>I ran the KNIME version side by side with the manual one and compared them line by line. Sometimes the new one was wrong, and sometimes the manual process had been wrong for months and nobody noticed.</li>
-<li>The console is running next to the manual process too, and the week ending September 20 matches what was booked.</li>
-<li>Rebuilding the journal entries from the saved snapshot matched 14 of 16 client groups to the cent. The other two were a $0.03 fee with no account mapped and $0.01 of rounding.</li>
+<li>I ran the console next to KNIME until the two matched to the penny, and only then handed it over.</li>
+<li>Every run compares Stripe's raw rows, what the run pulled and the journal entries, and all three have to match to the cent. The raw rows come from a second query written separately, so the two can't agree just because they share the same logic.</li>
+<li>The month-end tool reproduced July's posted entry to the cent, apart from two method changes we chose. The true-up tool matched three true-ups that had been built by hand, with no differences.</li>
+<li>There are 1,922 automated tests, and they run before every release so a fix in one place doesn't quietly break another.</li>
+<li>For the week ending September 20, rebuilding the journal entries from the saved snapshot matched 14 of 16 client groups to the cent. The other two were a $0.03 fee with no account mapped and $0.01 of rounding.</li>
 <li>Running next to the manual process, the console exposed an error in one week's booked entry. Hand-typed date windows had given each week range an extra day that was already booked. I flagged it and it got fixed.</li>
 </ul>
 
@@ -269,6 +273,9 @@
 <h2>Results</h2>
 <ul>
 <li>The week went from 4 hours by hand, 6 at month end, to under 30 minutes door to door.</li>
+<li>The Senior Accountant runs the console every Thursday now, on their own Snowflake login. On their first run they pulled the data and used it for that week's payout.</li>
+<li>A support credit showed up in a category nobody had set up, and the run stopped until we decided how to book it.</li>
+<li>Stripe's Link rebates had been netting inside a fee line where nobody could see them. They book as income on their own line now.</li>
 <li>I built a true-up view for costs and credits that show up once a week has been booked. It's what caught the backdated entries below, and the find drove a reclassification at month-end close.</li>
 <li>The Stripe cost dashboard I built alongside it surfaced the unbooked per-authorization fee below. I fixed the dashboard's fee handling, and the fee gets booked going forward now.</li>
 </ul>
@@ -279,7 +286,7 @@
 
 <p class="kicker">Case study · Stripe reconciliation</p>
 
-<p class="dek">From 4 hours a week by hand, 6 at month end, to under 30 minutes in KNIME, to a console that checks every week 16 ways and keeps every run.</p>
+<p class="dek">From 4 hours a week by hand, 6 at month end, to under 30 minutes in KNIME, to a console that checks every week 22 ways and keeps every run.</p>
 
 <div class="gens">
 
@@ -309,7 +316,7 @@
 <li class="limit"><span class="sr">Limit: </span>Ten parameters typed by hand at the start of every run</li>
 <li class="limit"><span class="sr">Limit: </span>Every file path typed into the workflow, and each person sets up their own credentials</li>
 <li class="limit"><span class="sr">Limit: </span>A re-run overwrites what was booked, and no snapshot is kept</li>
-<li class="limit"><span class="sr">Limit: </span>Its query window was too narrow and missed backdated Stripe entries</li>
+<li class="limit"><span class="sr">Limit: </span>Its query window was too narrow to see entries Stripe backdated</li>
 </ul>
 <p class="tag">Built, tested and put into production alone</p>
 </section>
@@ -319,15 +326,16 @@
 <section class="gen now">
 <p class="era">Generation 3</p>
 <h4>Python console</h4>
-<div class="metric"><div class="v">16 checks</div><div class="l">before anything is exported</div></div>
+<div class="metric"><div class="v">22 checks</div><div class="l">15 of them can stop the export</div></div>
 <ul>
 <li class="gain"><span class="sr">Added: </span>Every run saves the data it used, with a fingerprint, so any week can be replayed</li>
 <li class="gain"><span class="sr">Added: </span>Nothing accrued twice, checked by Stripe's own row ID</li>
-<li class="gain"><span class="sr">Added: </span>14 of 16 client groups rebuild from the snapshot to the cent, and the other two are explained</li>
+<li class="gain"><span class="sr">Added: </span>Stripe's raw rows, the run and the journal entries match to the cent on every run</li>
 <li class="gain"><span class="sr">Added: </span>Caught a booked week where hand-typed dates added a day that was already booked</li>
-<li class="limit"><span class="sr">Limit: </span>Still in testing next to the manual process, not posting yet</li>
+<li class="gain"><span class="sr">Added: </span>Someone else runs it, signed in with their own credentials</li>
+<li class="limit"><span class="sr">Limit: </span>The new ERP needs a different version of the export, and it isn't built yet</li>
 </ul>
-<p class="tag">Matching what was booked for the week ending September 20</p>
+<p class="tag">Handed over in December, run every Thursday</p>
 </section>
 
 </div>
@@ -343,19 +351,20 @@
 
 <h2>What didn't work</h2>
 <ul>
-<li>My KNIME reconciliation query only looked at a narrow activity window, so backdated Stripe entries fell outside it. It missed about $110K of them from January on, and I only found it once I built the true-up view.</li>
+<li>My KNIME reconciliation query only looked at a narrow activity window. Stripe backdated about $110K of entries to weeks we'd already closed, as far back as January, and they fell outside it. I only found them once I built the true-up view.</li>
 <li>I put the checker for unknown fees on its own branch, outside the main workflow. Once the weekly run was handed over it wasn't being run every week, and a per-authorization fee went unbooked until my cost dashboard surfaced it.</li>
+<li>Stripe sends some of its fees in a second batch, and it was landing after our weekly run. One client came out short over five weeks. The console waits for that batch now.</li>
 <li>Every KNIME run started with dates typed by hand, and one booked week picked up an extra day that had already been booked.</li>
 </ul>
 
 <h2>Limits and what's next</h2>
 <ul>
-<li>The console isn't posting yet. It's still being tested against the manual process.</li>
-<li>An override records why I let a check through, but it doesn't fix anything. A fee I overrode stayed unmapped, and that check will fail every week until I add the mapping.</li>
-<li>Stripe doesn't send all of its fee data into Snowflake, so some fees can't be tied to a client. The console posts those to the platform line and warns me instead of guessing.</li>
-<li>Posting straight into NetSuite isn't built. It writes import files and a person still imports them.</li>
+<li>We're moving to a new ERP in January that takes one customer per journal entry, and the console puts many on one entry. It needs a new version of the export before the first January run. That's specified but not built yet.</li>
+<li>Stripe keeps revising its numbers after we book them. We re-pulled one booked week four days later and it had already moved, so there will always be something to true up.</li>
+<li>That second fee batch has started landing even later, so a Thursday morning run can still have to wait for it.</li>
+<li>Stripe doesn't send all of its fee data into Snowflake, so some fees can't be tied to a client. The console posts those to the platform line and raises a flag instead of guessing.</li>
+<li>It doesn't post to NetSuite by itself. It writes import files and a person imports them. I'd rather build posting in the new ERP than in the one we're leaving.</li>
 <li>The cost dashboard is supposed to replace the per-client workbooks, but they haven't been retired yet.</li>
-<li>We're moving from NetSuite to a new ERP, run in parallel at first. The console reads from Snowflake, so it isn't affected.</li>
 </ul>
 
 <details class="sources">
@@ -363,9 +372,11 @@
 
 <p>From the KNIME workflow files and the build spec written against them: the ten typed parameters, the ten copied components, the 12 deprecated nodes, the hardcoded paths, the nine-category completeness branch and its note, the journal entry import and its External IDs, and every US query applying the timezone rule row by row. Also from the build spec: the UK queries following the same rule, the widen-then-trim filter, the nine queries collapsed into one and the overwriting outputs.</p>
 
-<p>Read from one console run, the week ending September 20, 2026, through an extract with no client names or dollar amounts: the 16 checks, the snapshot and fingerprint, 228,255 new rows, the 14 of 16 groups rebuilt to the cent, the six files, the override that didn't remap, and what isn't built.</p>
+<p>Read from one console run, the week ending September 20, 2026, through an extract with no client names or dollar amounts: the 16 checks it had then, the snapshot and fingerprint, 228,255 new rows, the 14 of 16 groups rebuilt to the cent and the six files.</p>
 
-<p>My own account: 4 hours a week and 6 at month end before, and what they went into, under 30 minutes door to door after, 5 to 15 minutes of run time, the side-by-side testing, the per-authorization fee fix, the console matching September 20, the booked week it caught, the dashboard and its per-authorization fee, the true-up view, the invoice and payment imports, the accrual process I designed, the journal entry import that already existed, the CFO's review, why costs follow the client's timezone, the documents I wrote for the team, and that Claude writes the code.</p>
+<p>From the console's December 2026 code handoff and finance presentation: the 22 checks and which ones stop the export, the 1,922 tests, the three-way match to the cent, the month-end tools and what they matched, the support credit, the Link rebates, the late fee batch, the booked week that moved, the Thursday run and the ERP change that isn't built.</p>
+
+<p>My own account: 4 hours a week and 6 at month end before, and what they went into, under 30 minutes door to door after, 5 to 15 minutes of run time, the side-by-side testing, the per-authorization fee fix, the console matching KNIME to the penny, the December handover, the booked week it caught, the dashboard and its per-authorization fee, the true-up view, the invoice and payment imports, the accrual process I designed, the journal entry import that already existed, the CFO's review, why costs follow the client's timezone, the documents I wrote for the team, and that Claude writes the code.</p>
 
 <p>Estimates, stated as estimates: more than 10 tabs in the old workbook, about two hours each for invoices and payments by hand, about two months to build and test the KNIME version, and about $110K of backdated entries, rounded from Stripe. The ~400 hours a year on the home page adds up my estimates for the weekly payout process, invoices, payments and the reporting package.</p>
 

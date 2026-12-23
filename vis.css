@@ -120,6 +120,7 @@
          text-transform: uppercase; border-left: 3px solid; padding: 1px 0 1px 8px; white-space: nowrap; }
 .vis .stamp.pass { color: var(--ok); }
 .vis .stamp.warn { color: var(--warn); }
+.vis .stamp.stop { color: var(--bad); }
 .vis .stamp.unassessed { color: var(--bad); border-left-style: dashed; }
 .vis .codes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
          border: 1px solid var(--rule); margin: 6px 0 18px; }
