@@ -34,7 +34,9 @@
 :root[data-theme="dark"] figure img, :root[data-theme="dark"] .card img { filter: brightness(.88) contrast(1.05); }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* The menu stays at the top, so a jump to a section stops below it. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 69px; }
+@media (max-width: 600px) { html { scroll-padding-top: 64px; } }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans);
        font-size: 18px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
@@ -52,6 +54,9 @@ main > .wrap > * { max-width: 680px; }
 main > .wrap > .breakout, main > .wrap > figure, main > .wrap > nav.more { max-width: none; }
 .breakout { width: 100%; }
 
+header.site { position: sticky; top: 0; z-index: 5; background: var(--paper);
+              border-bottom: 1px solid var(--rule); }
+@media print { header.site { position: static; } }
 header.site .wrap { display: flex; justify-content: space-between; align-items: center;
                     gap: 4px 16px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
 .brand { font-size: 20px; white-space: nowrap; font-weight: 600; text-decoration: none; padding: 10px 0; }
