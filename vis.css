@@ -291,7 +291,7 @@
 .vis .rg-mark.pass { border-color: var(--ok); color: var(--panel); background: var(--ok); }
 .vis .key .rg-mark { min-width: 14px; height: 14px; margin-left: 8px; }
 @media (max-width: 760px) {
-.vis .console:has(.runs-grid) { overflow-x: auto; }
+.vis .console:has(.runs-grid) { overflow-x: auto; position: relative; }
 .vis .console:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .vis .runs-grid { min-width: 700px; }
 }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I got here · Franco Nidea</title>
+<meta name="description" content="How I went from accounting to building finance automations.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How I got here · Franco Nidea">
+<meta property="og:description" content="How I went from accounting to building finance automations.">
+<meta property="og:url" content="https://franconidea.com/how-i-got-here.html">
+<meta property="og:image" content="https://franconidea.com/visuals/png/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="site.css">
+
+<meta name="robots" content="noindex, nofollow, noarchive">
+<script>
+(function () {
+  var off = false;
+  try {
+    if (/[?&]notrack\b/.test(location.search)) localStorage.setItem("fn_notrack", "1");
+    if (/[?&]track\b/.test(location.search)) localStorage.removeItem("fn_notrack");
+    off = localStorage.getItem("fn_notrack") === "1";
+  } catch (e) {}
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  if (off) { window["ga-disable-G-Q32D4GRSG7"] = true; return; }
+  function load(src) {
+    var t = document.createElement("script"); t.async = true; t.src = src;
+    document.head.appendChild(t);
+  }
+  load("https://www.googletagmanager.com/gtag/js?id=G-Q32D4GRSG7");
+  gtag("js", new Date());
+  gtag("config", "G-Q32D4GRSG7");
+  window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+  load("https://www.clarity.ms/tag/lypopapb7o");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var h = a.getAttribute("href"), where = location.pathname;
+    if (h.indexOf("mailto:") === 0) gtag("event", "contact_email", { link_page: where });
+    else if (h.indexOf("linkedin.com") > -1) gtag("event", "linkedin_click", { link_page: where });
+    else if (h.indexOf("/releases") > -1) gtag("event", "installer_download", { link_page: where });
+    else if (a.hasAttribute("data-zoom")) gtag("event", "figure_zoom", { figure: h.split("/").pop(), link_page: where });
+  }, true);
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap wide">
+<a class="brand" href="index.html">Franco Nidea</a>
+<nav class="site" aria-label="Site">
+<a href="index.html#work">Work</a>
+<a href="index.html#experience">Experience</a>
+<a class="opt" href="how-i-got-here.html" aria-current="page">How I got here</a>
+<a href="#contact">Contact</a>
+</nav>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap">
+<h1>How I got here</h1>
+<p>I spent most of my career in accounting. For a few years I also helped run a small family business, and we had the operations and accounting covered but not the sales and business development.</p>
+<p>That was the part I was missing, so I took a sales role at Airbase. I was interested in what they were doing, consolidating finance tools and automating the work, and I wanted to get better at communicating.</p>
+<p>I started as an inbound BDR and got promoted to outbound SDR, so a lot of prospecting and cold calling to set meetings for the account executives. Selling to CFOs and controllers taught me to listen for the pain point first, and that's still how I decide what to automate.</p>
+<p>When I joined TixTrack as an accountant in 2024, a lot of the weekly work was manual. Every Monday someone copied last week's invoice in NetSuite for each of our 100-plus clients and typed in the new amounts. It took more than two hours because every invoice had to be double-checked, and a mistake in one week got copied into the next.</p>
+<p>A week in, I realized NetSuite had a CSV import, so I built a template for it. Now it takes minutes. Applying customer payments to those invoices against Stripe data was done by hand too, so I built a template for that as well.</p>
+<p>Then we moved our Stripe payouts from cash to accrual, and I designed that whole weekly process myself, from which Stripe report to use to the import files for every entry. It took four hours a week, and six in a month-end week.</p>
+<p>From there I kept going. I went from Excel to Power Query, then SQL so I could write my own queries, then KNIME. KNIME got that weekly reconciliation down to under 30 minutes. I built it so the close could be handed to the senior accountants before my parental leave, and it kept running while I was out.</p>
+<p>While I was on leave I kept reading about how AI was changing finance work, and I felt like I was getting left behind. I started to think that in a few years, finance people who can't use AI would have a hard time finding a job. When I got back and found out we had access to Claude, I immediately got to building and the sky was the limit.</p>
+<p>Since then I've used Claude to automate our monthly reporting process and rebuild our weekly Stripe reconciliation process.</p>
+<p>I love automating repetitive work. It minimizes the errors that come from doing it manually, and it saves a lot of time too.</p>
+<p>Manual, mindless tasks bore me, and if I could automate my job away I would.</p>
+<p>That's why I enjoy building with AI. It feels like I can build and finish these automations a lot faster.</p>
+
+<p class="back-to"><a href="index.html#work">See the work</a></p>
+</div></main>
+
+
+<footer class="site"><div class="wrap wide">
+<p class="contact" id="contact"><a href="mailto:franco.nidea@gmail.com">franco.nidea@gmail.com</a> · <a href="https://www.linkedin.com/in/franco-nidea/" rel="me">LinkedIn</a></p>
+<p>Every number on this site has a source. Open "How these numbers are sourced" at the end of each case study.</p>
+<p class="privacy">This site uses Google Analytics and Microsoft Clarity, which set cookies, to see how the pages get read. Fonts load from Google Fonts.</p>
+</div></footer>
+</body>
+</html>
